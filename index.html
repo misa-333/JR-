@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12304a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JR Route Finder">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>JR Route Finder</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;color:#172536;background:#f3f6f9}
+*{box-sizing:border-box}body{margin:0;padding:22px 16px 40px}.wrap{max-width:520px;margin:auto}
+header{display:flex;align-items:center;gap:12px;margin:8px 0 22px}
+.logo{width:48px;height:48px;border-radius:15px;background:#12304a;color:white;display:grid;place-items:center;font-size:25px}
+h1{font-size:21px;margin:0}header p{margin:3px 0 0;color:#657487;font-size:12px}
+.card{background:white;border-radius:20px;padding:19px;box-shadow:0 5px 22px #18324b0d}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}
+input,select{width:100%;border:1px solid #d6dee7;border-radius:12px;padding:14px;font-size:16px;background:#fff;color:#172536}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{width:100%;border:0;border-radius:13px;background:#12304a;color:white;padding:15px;font-size:16px;font-weight:700;margin-top:19px}
+.note{font-size:12px;color:#657487;line-height:1.6;margin:15px 2px}
+.result{margin-top:18px;background:white;border-radius:18px;padding:18px;display:none}
+.result h2{font-size:17px;margin:0 0 10px}.warn{background:#fff6df;color:#765316;border-radius:12px;padding:12px;font-size:13px;line-height:1.6}
+footer{text-align:center;color:#8995a3;font-size:11px;margin-top:24px}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="logo">🚆</div><div><h1>JR Route Finder</h1><p>全国JR最短ルート検索</p></div></header>
+<section class="card">
+<label for="from">出発駅</label><input id="from" placeholder="例：浜松" autocomplete="off">
+<label for="to">到着駅</label><input id="to" placeholder="例：飯田" autocomplete="off">
+<div class="grid"><div><label for="date">検索日</label><input id="date" type="date"></div><div><label for="time">時刻</label><input id="time" type="time" value="06:00"></div></div>
+<label for="mode">時刻の指定方法</label><select id="mode"><option value="departure">出発時刻</option><option value="arrival">到着時刻</option></select>
+<button id="search">最短ルートを検索</button>
+<p class="note">JR在来線・新幹線を対象にした検索画面です。現在は時刻表検索サービスに未接続のため、実際の最速経路はまだ計算できません。</p>
+</section>
+<section class="result" id="result"><h2>検索条件</h2><div id="summary"></div><p class="warn">この試作版には全国の列車時刻表データが接続されていません。正確な最短ルートを表示するには、時刻表データ/APIとの連携が必要です。</p></section>
+<footer>JR Route Finder · Personal prototype</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date();$('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+$('search').addEventListener('click',()=>{
+ const a=$('from').value.trim(),b=$('to').value.trim();
+ if(!a||!b){alert('出発駅と到着駅を入力してください。');return}
+ if(a===b){alert('出発駅と到着駅は別の駅を入力してください。');return}
+ $('summary').textContent=`${a} → ${b} ／ ${$('date').value} ／ ${$('time').value} ／ ${$('mode').value==='departure'?'出発時刻':'到着時刻'}基準`;
+ $('result').style.display='block';
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
